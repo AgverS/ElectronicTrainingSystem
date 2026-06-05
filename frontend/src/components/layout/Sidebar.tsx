@@ -29,24 +29,29 @@ export function Sidebar({ role }: { role: 'student' | 'teacher' }) {
   const nav = role === 'student' ? studentNav : teacherNav;
 
   return (
-    <aside className="flex h-full w-56 flex-col border-r bg-white">
-      <div className="flex items-center gap-2 border-b px-4 py-4">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600">
-          <BookOpen className="h-4 w-4 text-white" />
+    <aside className="flex h-full w-56 flex-col border-r border-zinc-200 bg-white">
+      {/* Header */}
+      <div className="flex items-center gap-3 border-b border-zinc-200 px-5 py-4">
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600">
+          <BookOpen className="h-5 w-5 text-white" />
         </div>
-        <span className="text-sm font-semibold">Эл. журнал</span>
+        <div>
+          <span className="block text-sm font-semibold text-zinc-900">Электронный журнал</span>
+          <span className="block text-xs text-zinc-500">{role === 'teacher' ? 'Преподаватель' : 'Студент'}</span>
+        </div>
       </div>
 
-      <nav className="flex-1 space-y-1 p-2">
+      {/* Navigation */}
+      <nav className="flex-1 space-y-1 p-3">
         {nav.map((item) => (
           <Link
             key={item.href}
             href={item.href}
             className={cn(
-              'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+              'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-200',
               pathname.startsWith(item.href)
-                ? 'bg-blue-50 text-blue-700'
-                : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900',
+                ? 'bg-blue-100 text-blue-700'
+                : 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900',
             )}
           >
             {item.icon}
@@ -55,23 +60,22 @@ export function Sidebar({ role }: { role: 'student' | 'teacher' }) {
         ))}
       </nav>
 
-      <div className="border-t p-3">
-        <div className="mb-2 flex items-center gap-3 px-1">
-          <Avatar className="h-8 w-8">
-            <AvatarFallback className="bg-blue-100 text-blue-700 text-xs">
+      {/* User Section */}
+      <div className="border-t border-zinc-200 p-3 space-y-3">
+        <div className="flex items-center gap-3 rounded-lg px-3 py-2 bg-zinc-50">
+          <Avatar className="h-8 w-8 flex-shrink-0">
+            <AvatarFallback className="bg-blue-600 text-white text-xs font-bold">
               {user?.name?.slice(0, 2).toUpperCase() ?? <User className="h-3 w-3" />}
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-zinc-900">{user?.name}</p>
-            <p className="truncate text-xs text-zinc-500">
-              {role === 'teacher' ? 'Преподаватель' : 'Студент'}
-            </p>
+            <p className="truncate text-xs text-zinc-500">{role === 'teacher' ? 'Преподаватель' : 'Студент'}</p>
           </div>
         </div>
         <button
           onClick={logout}
-          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-zinc-500 hover:bg-zinc-50 hover:text-zinc-900 transition-colors"
+          className="flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition-colors duration-200"
         >
           <LogOut className="h-4 w-4" />
           Выйти
