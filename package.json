@@ -1,20 +1,25 @@
 {
   "name": "electronictrainingsystem",
   "version": "1.0.0",
-  "description": "",
-  "homepage": "https://github.com/AgverS/ElectronicTrainingSystem#readme",
-  "bugs": {
-    "url": "https://github.com/AgverS/ElectronicTrainingSystem/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/AgverS/ElectronicTrainingSystem.git"
-  },
-  "license": "ISC",
-  "author": "",
-  "type": "commonjs",
-  "main": "index.js",
+  "description": "Electronic gradebook system for students and teachers",
+  "private": true,
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:backend\"",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "npm --prefix backend run start:dev",
+    "build": "npm --prefix frontend run build && npm --prefix backend run build",
+    "build:frontend": "npm --prefix frontend run build",
+    "build:backend": "npm --prefix backend run build",
+    "start": "npm --prefix backend run start",
+    "start:frontend": "npm --prefix frontend run start",
+    "start:backend": "npm --prefix backend run start",
+    "prisma:migrate": "npm --prefix backend run prisma migrate dev",
+    "prisma:seed": "npm --prefix backend run prisma db seed"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   }
 }

@@ -38,35 +38,46 @@
 
 ### Предварительные требования
 - Node.js 18+
-- npm или yarn
+- npm
 
-### Настройка Frontend
+### Быстрый старт (все в одной команде)
 
 ```bash
-cd frontend
+# Установить зависимости для обоих проектов
 npm install
+
+# Запустить фронт и бэкенд одновременно
 npm run dev
 ```
 
-Доступно на: `http://localhost:3000`
+**Доступно на:** `http://localhost:3000`
+- Фронт автоматически проксирует API запросы на `http://localhost:3001`
 
-### Настройка Backend
+### Раздельный запуск (опционально)
 
+**Frontend только:**
 ```bash
-cd backend
-npm install
-
-# Инициализирование БД
-npx prisma migrate dev --name init
-
-# Добавление тестовых данных (опционально)
-npx prisma db seed
-
-# Запуск сервера
-npm run start
+npm run dev:frontend
+# или
+cd frontend && npm run dev
 ```
 
-Доступно на: `http://localhost:3001`
+**Backend только:**
+```bash
+npm run dev:backend
+# или
+cd backend && npm run start:dev
+```
+
+### Инициализирование БД
+
+```bash
+# При первом запуске необходимо создать БД
+npm run prisma:migrate
+
+# Добавить тестовые данные
+npm run prisma:seed
+```
 
 ## 🔐 Тестовые аккаунты
 
