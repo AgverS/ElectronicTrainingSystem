@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int       @id @default(autoincrement())
+  email         String    @unique
+  name          String
+  passwordHash  String
+  role          String    // "student" | "teacher"
+  groupId       Int?
+  group         Group?    @relation(fields: [groupId], references: [id])
+  isExpelled    Boolean   @default(false)
+  isNew         Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  submissions   Submission[]
+  subjects      Subject[]   // teacher_subjects
+  journals      JournalEntry[]
+}
+
+model Group {
+  id        Int     @id @default(autoincrement())
+  name      String  @unique
+  students  User[]
+  lessons   ScheduleLesson[]
+}
+
+model Subject {
+  id          Int     @id @default(autoincrement())
+  name        String
+  teacherId   Int
+  teacher     User    @relation(fields: [teacherId], references: [id])
+  works       SubjectWork[]
+  lessons     ScheduleLesson[]
+  journals    Journal[]
+
+  @@unique([name, teacherId])
+}
+
+model ScheduleLesson {
+  id        Int       @id @default(autoincrement())
+  subjectId Int
+  subject   Subject   @relation(fields: [subjectId], references: [id])
+  groupId   Int
+  group     Group     @relation(fields: [groupId], references: [id])
+  date      String    // "YYYY-MM-DD"
+  startTime String    // "HH:MM:SS"
+  endTime   String    // "HH:MM:SS"
+  room      String?
+  type      String    // "lecture" | "lab" | "practice" | "test"
+  entries   JournalEntry[]
+
+  @@unique([subjectId, groupId, date])
+}
+
+model Journal {
+  id        Int     @id @default(autoincrement())
+  subjectId Int
+  subject   Subject @relation(fields: [subjectId], references: [id])
+  groupId   Int
+  entries   JournalEntry[]
+}
+
+model JournalEntry {
+  id        Int            @id @default(autoincrement())
+  journalId Int?
+  journal   Journal?       @relation(fields: [journalId], references: [id])
+  lessonId  Int
+  lesson    ScheduleLesson @relation(fields: [lessonId], references: [id])
+  studentId Int
+  student   User           @relation(fields: [studentId], references: [id])
+  grade     Int?           // 1-5 or null
+  attendance String?        // "present" | "absent" | "late"
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@unique([lessonId, studentId])
+}
+
+model SubjectWork {
+  id          Int     @id @default(autoincrement())
+  subjectId   Int
+  subject     Subject @relation(fields: [subjectId], references: [id])
+  title       String
+  type        String  // "lab" | "practice" | "test" | "oral"
+  deadline    String? // "YYYY-MM-DD"
+  description String?
+  isTeamWork  Boolean @default(false)
+  maxTeamSize Int?    @default(2)
+  submissions Submission[]
+  materials   WorkMaterial[]
+  createdAt   DateTime @default(now())
+}
+
+model Submission {
+  id        Int     @id @default(autoincrement())
+  workId    Int
+  work      SubjectWork @relation(fields: [workId], references: [id])
+  studentId Int
+  student   User    @relation(fields: [studentId], references: [id])
+  fileUrl   String?
+  fileName  String?
+  grade     Int?    // 1-5 or null
+  comment   String?
+  teammates TeamMember[]
+  submittedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([workId, studentId])
+}
+
+model TeamMember {
+  id           Int        @id @default(autoincrement())
+  submissionId Int
+  submission   Submission @relation(fields: [submissionId], references: [id])
+  studentId    Int
+  studentName  String
+}
+
+model WorkMaterial {
+  id        Int        @id @default(autoincrement())
+  workId    Int
+  work      SubjectWork @relation(fields: [workId], references: [id])
+  url       String
+  createdAt DateTime   @default(now())
+}
