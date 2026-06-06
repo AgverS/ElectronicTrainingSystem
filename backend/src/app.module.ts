@@ -8,6 +8,7 @@ import { UsersModule } from './users/users.module';
 import { ScheduleModule } from './schedule/schedule.module';
 import { JournalModule } from './journal/journal.module';
 import { WorksModule } from './works/works.module';
+import { SubjectsModule } from './subjects/subjects.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { WorksModule } from './works/works.module';
     ScheduleModule,
     JournalModule,
     WorksModule,
+    SubjectsModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrismaService],

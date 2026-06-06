@@ -1,10 +1,23 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
-const subjects = [
-  { subjectId: 1, subjectName: 'Математика', groupId: 101, groupName: 'ПИ-22' },
-  { subjectId: 2, subjectName: 'Физика', groupId: 102, groupName: 'ПИ-23' },
-];
+export async function GET(request: NextRequest) {
+  try {
+    const token = request.cookies.get('auth-token')?.value;
 
-export async function GET() {
-  return NextResponse.json(subjects);
+    const response = await fetch('http://localhost:3001/journal/teacher/subjects', {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      return NextResponse.json({ error: 'Failed to fetch' }, { status: response.status });
+    }
+
+    const data = await response.json();
+    return NextResponse.json(data);
+  } catch (error) {
+    console.error('Error fetching subjects:', error);
+    return NextResponse.json({ error: 'Failed to fetch from backend' }, { status: 500 });
+  }
 }

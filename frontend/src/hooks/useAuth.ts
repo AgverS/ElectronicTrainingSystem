@@ -25,7 +25,22 @@ export function useAuth() {
       });
       saveAuth(token, u);
       setUser(u);
-      router.push(u.role === 'teacher' ? '/teacher/schedule' : '/student/schedule');
+      router.push(u.role === 'teacher' ? '/teacher' : '/student');
+    },
+    [router],
+  );
+
+  const register = useCallback(
+    async (name: string, email: string, password: string, role: string) => {
+      const { token, user: u } = await api.post<AuthResponse>('/auth/register', {
+        name,
+        email,
+        password,
+        role,
+      });
+      saveAuth(token, u);
+      setUser(u);
+      router.push(u.role === 'teacher' ? '/teacher' : '/student');
     },
     [router],
   );
@@ -33,8 +48,8 @@ export function useAuth() {
   const logout = useCallback(() => {
     clearAuth();
     setUser(null);
-    router.push('/login');
+    router.push('/auth/login');
   }, [router]);
 
-  return { user, loading, login, logout };
+  return { user, loading, login, register, logout };
 }

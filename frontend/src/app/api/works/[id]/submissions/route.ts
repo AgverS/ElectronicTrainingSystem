@@ -29,10 +29,11 @@ const submissions = [
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   return NextResponse.json({
-    id: Number(params.id),
+    id: Number(id),
     subjectId: 1,
     subjectName: 'Математика',
     title: 'Лабораторная работа №1',

@@ -1,24 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 import type { JournalData } from '@/types';
 
-const data: JournalData = {
-  lessons: [
-    { id: 1, date: new Date(Date.now() - 604800000).toISOString().slice(0, 10), type: 'lecture', topic: 'Интегралы' },
-    { id: 2, date: new Date(Date.now() - 518400000).toISOString().slice(0, 10), type: 'practice', topic: 'Производные' },
-    { id: 3, date: new Date(Date.now() - 432000000).toISOString().slice(0, 10), type: 'lab', topic: 'Вычисления' },
-    { id: 4, date: new Date(Date.now() - 345600000).toISOString().slice(0, 10), type: 'test', topic: 'Контрольная' },
-    { id: 5, date: new Date().toISOString().slice(0, 10), type: 'lecture', topic: 'Пределы' },
-  ],
-  students: [{ id: 2, name: 'Александр Петров', isExpelled: false, isNew: false }],
-  cells: [
-    { studentId: 2, lessonId: 1, grade: 4, attendance: 'present' },
-    { studentId: 2, lessonId: 2, grade: 5, attendance: 'present' },
-    { studentId: 2, lessonId: 3, grade: 3, attendance: 'late' },
-    { studentId: 2, lessonId: 4, grade: null, attendance: 'absent' },
-    { studentId: 2, lessonId: 5, grade: null, attendance: 'present' },
-  ],
-};
+export async function GET(request: NextRequest) {
+  try {
+    const token = request.cookies.get('auth-token')?.value;
 
-export async function GET() {
-  return NextResponse.json(data);
+    const response = await fetch('http://localhost:3001/journal/me', {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      return NextResponse.json({ error: 'Failed to fetch' }, { status: response.status });
+    }
+
+    const data = await response.json();
+    return NextResponse.json(data);
+  } catch (error) {
+    console.error('Error fetching journal:', error);
+    return NextResponse.json({ error: 'Failed to fetch from backend' }, { status: 500 });
+  }
 }

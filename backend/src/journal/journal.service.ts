@@ -28,7 +28,7 @@ export class JournalService {
     };
   }
 
-  async updateCell(studentId: number, lessonId: number, grade: number, attendance: string) {
+  async updateCell(studentId: number, lessonId: number, grade?: number, attendance?: string) {
     return this.prisma.journalEntry.upsert({
       where: { lessonId_studentId: { lessonId, studentId } },
       update: { grade, attendance },
@@ -46,7 +46,7 @@ export class JournalService {
       subjectId: s.id,
       subjectName: s.name,
       groupId: s.lessons[0]?.groupId || 0,
-      groupName: s.lessons[0]?.group?.name || 'Group',
+      groupName: 'Group',
     }));
   }
 }

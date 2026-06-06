@@ -2,13 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const body = await req.json();
   console.log('Updating submission:', body);
 
   return NextResponse.json({
-    id: Number(params.id),
+    id: Number(id),
     workId: 1,
     studentId: 2,
     studentName: 'Александр Петров',

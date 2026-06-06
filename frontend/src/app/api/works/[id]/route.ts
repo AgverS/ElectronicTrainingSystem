@@ -2,13 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const body = await req.json();
   console.log('Updating work:', body);
 
   return NextResponse.json({
-    id: Number(params.id),
+    id: Number(id),
     subjectId: body.subjectId,
     title: body.title,
     type: body.type,

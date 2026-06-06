@@ -6,7 +6,7 @@ export class WorksService {
   constructor(private prisma: PrismaService) {}
 
   async getSubmissions(workId: number) {
-    const work = await this.prisma.subjectWork.findUnique({
+    const work = await this.prisma.subjectWork.findUniqueOrThrow({
       where: { id: Number(workId) },
       include: { subject: true },
     });

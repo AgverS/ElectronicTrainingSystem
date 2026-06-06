@@ -3,8 +3,9 @@ import type { SubjectWork, Submission } from '@/types';
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const formData = await req.formData();
   const file = formData.get('file');
 
@@ -13,7 +14,7 @@ export async function POST(
   }
 
   const submission: SubjectWork & { submission?: Submission } = {
-    id: Number(params.id),
+    id: Number(id),
     subjectId: 1,
     title: 'Лабораторная работа №1',
     type: 'lab',
@@ -24,14 +25,14 @@ export async function POST(
     materials: ['https://example.com/theory.pdf'],
     submission: {
       id: 999,
-      workId: Number(params.id),
+      workId: Number(id),
       studentId: 2,
       studentName: 'Александр Петров',
       fileUrl: 'https://example.com/solution.pdf',
       fileName: (file as File).name,
       submittedAt: new Date().toISOString(),
       grade: null,
-      comment: null,
+      comment: undefined,
       teammates: [{ id: 3, name: 'Иван Сидоров' }],
     },
   };

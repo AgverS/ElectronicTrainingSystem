@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { BookOpen, Calendar, ClipboardList, FlaskConical, LogOut, User } from 'lucide-react';
+import { BookOpen, Calendar, ClipboardList, FlaskConical, LogOut, User, BarChart3, Library, Users } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
@@ -14,11 +14,13 @@ interface NavItem {
 }
 
 const studentNav: NavItem[] = [
+  { href: '/student', label: 'Рейтинг', icon: <BarChart3 className="h-4 w-4" /> },
   { href: '/student/schedule', label: 'Расписание', icon: <Calendar className="h-4 w-4" /> },
-  { href: '/student/journal', label: 'Журнал', icon: <ClipboardList className="h-4 w-4" /> },
+  { href: '/student/journal', label: 'Полный журнал', icon: <ClipboardList className="h-4 w-4" /> },
 ];
 
 const teacherNav: NavItem[] = [
+  { href: '/teacher', label: 'Мои группы', icon: <Users className="h-4 w-4" /> },
   { href: '/teacher/schedule', label: 'Расписание', icon: <Calendar className="h-4 w-4" /> },
   { href: '/teacher/journal', label: 'Журнал', icon: <ClipboardList className="h-4 w-4" /> },
 ];

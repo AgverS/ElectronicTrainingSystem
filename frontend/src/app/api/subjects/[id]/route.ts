@@ -1,62 +1,61 @@
 import { NextRequest, NextResponse } from 'next/server';
-import type { SubjectWork } from '@/types';
 
-const works: SubjectWork[] = [
-  {
-    id: 1,
-    subjectId: 1,
-    title: 'Лабораторная 1. Интегралы',
-    type: 'lab',
-    deadline: new Date(Date.now() + 604800000).toISOString().slice(0, 10),
-    description: 'Вычислите интегралы различными методами',
-    isTeamWork: false,
-  },
-  {
-    id: 2,
-    subjectId: 1,
-    title: 'Лабораторная 2. Производные',
-    type: 'lab',
-    deadline: new Date(Date.now() + 1209600000).toISOString().slice(0, 10),
-    description: 'Найдите производные функций',
-    isTeamWork: true,
-    maxTeamSize: 2,
-  },
-  {
-    id: 3,
-    subjectId: 1,
-    title: 'Контрольная работа',
-    type: 'test',
-    deadline: new Date(Date.now() + 1814400000).toISOString().slice(0, 10),
-    isTeamWork: false,
-  },
-];
+const BACKEND_URL = 'http://localhost:3001';
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const id = params.id;
+  const { id } = await params;
 
-  return NextResponse.json({
-    id: Number(id),
-    name: 'Математика',
-    teacherName: 'Иван Иванов',
-    works: works.filter((w) => w.subjectId === Number(id)),
-  });
+  try {
+    const response = await fetch(`${BACKEND_URL}/subjects/${id}`, {
+      headers: {
+        'Authorization': req.headers.get('authorization') || '',
+      },
+    });
+
+    if (!response.ok) {
+      return NextResponse.json(
+        { error: 'Not found' },
+        { status: response.status }
+      );
+    }
+
+    const data = await response.json();
+    return NextResponse.json(data);
+  } catch (error) {
+    return NextResponse.json(
+      { error: 'Failed to fetch subject' },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(req: NextRequest) {
   const body = await req.json();
-  const newWork: SubjectWork = {
-    id: Math.max(...works.map((w) => w.id)) + 1,
-    subjectId: body.subjectId,
-    title: body.title,
-    type: body.type,
-    deadline: body.deadline,
-    description: body.description,
-    isTeamWork: body.isTeamWork || false,
-    maxTeamSize: body.maxTeamSize,
-  };
-  works.push(newWork);
-  return NextResponse.json(newWork);
+
+  try {
+    const response = await fetch(`${BACKEND_URL}/works`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': req.headers.get('authorization') || '',
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      return NextResponse.json(error, { status: response.status });
+    }
+
+    const data = await response.json();
+    return NextResponse.json(data);
+  } catch (error) {
+    return NextResponse.json(
+      { error: 'Failed to create work' },
+      { status: 500 }
+    );
+  }
 }

@@ -22,14 +22,15 @@ const workData: SubjectWork & { subjectName: string; submission?: Submission } =
     fileName: 'solution.pdf',
     submittedAt: new Date().toISOString(),
     grade: null,
-    comment: null,
+    comment: undefined,
     teammates: [{ id: 3, name: 'Иван Сидоров' }],
   },
 };
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  await params;
   return NextResponse.json(workData);
 }
