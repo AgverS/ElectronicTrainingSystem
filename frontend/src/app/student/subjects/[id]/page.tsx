@@ -45,12 +45,13 @@ export default function StudentSubjectPage() {
       .finally(() => setLoading(false));
   }, [id]);
 
-  if (loading) return <div className="text-zinc-400">Загрузка...</div>;
-  if (!subject) return <div className="text-red-500">Предмет не найден</div>;
+  if (loading) return <div className="h-full overflow-y-auto p-6 text-zinc-400">Загрузка...</div>;
+  if (!subject) return <div className="h-full overflow-y-auto p-6 text-red-500">Предмет не найден</div>;
 
   const types = ['lab', 'practice', 'test', 'oral'] as const;
 
   return (
+    <div className="h-full overflow-y-auto p-6">
     <div className="max-w-4xl space-y-6">
       <div>
         <div className="flex items-center gap-2 text-sm text-zinc-500 mb-1">
@@ -142,6 +143,7 @@ export default function StudentSubjectPage() {
           );
         })}
       </Tabs>
+    </div>
     </div>
   );
 }

@@ -11,8 +11,9 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import { Download, ChevronRight, Check } from 'lucide-react';
+import { Download, ChevronRight, Check, FileText, Plus, Trash2, AlertTriangle, Upload } from 'lucide-react';
 import Link from 'next/link';
+import { useRef } from 'react';
 
 interface LabSubmissions extends SubjectWork {
   subjectName: string;
@@ -27,6 +28,10 @@ export default function TeacherLabPage() {
   const [grade, setGrade] = useState('');
   const [comment, setComment] = useState('');
   const [saving, setSaving] = useState(false);
+  const [materialUrl, setMaterialUrl] = useState('');
+  const [materialName, setMaterialName] = useState('');
+  const [addingMaterial, setAddingMaterial] = useState(false);
+  const materialFileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     api
@@ -35,6 +40,46 @@ export default function TeacherLabPage() {
       .catch(() => setLab(null))
       .finally(() => setLoading(false));
   }, [id]);
+
+  async function addMaterialUrl() {
+    if (!materialUrl.trim()) return;
+    setAddingMaterial(true);
+    try {
+      const updated = await api.post<LabSubmissions>(`/works/${id}/materials`, {
+        url: materialUrl.trim(),
+        name: materialName.trim() || undefined,
+      });
+      setLab(updated);
+      setMaterialUrl('');
+      setMaterialName('');
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Ошибка');
+    } finally {
+      setAddingMaterial(false);
+    }
+  }
+
+  async function addMaterialFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const form = new FormData();
+    form.append('file', file);
+    setAddingMaterial(true);
+    try {
+      const updated = await api.upload<LabSubmissions>(`/works/${id}/materials`, form);
+      setLab(updated);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Ошибка');
+    } finally {
+      setAddingMaterial(false);
+      if (materialFileRef.current) materialFileRef.current.value = '';
+    }
+  }
+
+  async function removeMaterial(materialId: number) {
+    const updated = await api.delete<LabSubmissions>(`/works/materials/${materialId}`).catch(() => null);
+    if (updated) setLab(updated);
+  }
 
   function openReview(sub: Submission) {
     setReviewing(sub);
@@ -68,13 +113,14 @@ export default function TeacherLabPage() {
     }
   }
 
-  if (loading) return <div className="text-zinc-400">Загрузка...</div>;
-  if (!lab) return <div className="text-red-500">Работа не найдена</div>;
+  if (loading) return <div className="h-full overflow-y-auto p-6 text-zinc-400">Загрузка...</div>;
+  if (!lab) return <div className="h-full overflow-y-auto p-6 text-red-500">Работа не найдена</div>;
 
   const checked = lab.submissions.filter((s) => s.grade !== null).length;
   const total = lab.submissions.length;
 
   return (
+    <div className="h-full overflow-y-auto p-6">
     <div className="max-w-3xl space-y-6">
       <div>
         <div className="flex items-center gap-2 text-sm text-zinc-500 mb-1">
@@ -95,6 +141,64 @@ export default function TeacherLabPage() {
         {lab.deadline && (
           <p className="text-zinc-500 text-sm">Дедлайн: {formatDate(lab.deadline)}</p>
         )}
+      </div>
+
+      {/* ТЗ / materials management */}
+      <div className="rounded-xl border bg-white p-4">
+        <h2 className="mb-3 flex items-center gap-2 font-semibold text-zinc-800">
+          <FileText className="h-4 w-4" /> Материалы и ТЗ
+        </h2>
+        {lab.materials && lab.materials.length > 0 && (
+          <div className="mb-3 space-y-1.5">
+            {lab.materials.map((m) => (
+              <div key={m.id} className="flex items-center justify-between gap-2 rounded-lg bg-zinc-50 px-3 py-2">
+                <a
+                  href={m.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-w-0 items-center gap-2 text-sm text-blue-600 hover:text-blue-800"
+                >
+                  <FileText className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{m.name || m.url}</span>
+                </a>
+                <button onClick={() => removeMaterial(m.id)} className="text-zinc-400 hover:text-red-600">
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="flex flex-wrap items-end gap-2">
+          <div className="flex-1 min-w-[140px] space-y-1">
+            <Label className="text-xs">Ссылка на материал</Label>
+            <Input
+              value={materialUrl}
+              onChange={(e) => setMaterialUrl(e.target.value)}
+              placeholder="https://..."
+            />
+          </div>
+          <div className="w-32 space-y-1">
+            <Label className="text-xs">Название</Label>
+            <Input
+              value={materialName}
+              onChange={(e) => setMaterialName(e.target.value)}
+              placeholder="ТЗ"
+            />
+          </div>
+          <Button size="sm" onClick={addMaterialUrl} disabled={addingMaterial || !materialUrl.trim()} className="gap-1">
+            <Plus className="h-3.5 w-3.5" /> Ссылка
+          </Button>
+          <input ref={materialFileRef} type="file" className="hidden" onChange={addMaterialFile} />
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => materialFileRef.current?.click()}
+            disabled={addingMaterial}
+            className="gap-1"
+          >
+            <Upload className="h-3.5 w-3.5" /> Файл
+          </Button>
+        </div>
       </div>
 
       {lab.submissions.length === 0 ? (
@@ -130,8 +234,13 @@ export default function TeacherLabPage() {
                   )}
                 </div>
                 {sub.submittedAt && (
-                  <p className="text-xs text-zinc-400 mt-0.5">
+                  <p className="text-xs text-zinc-400 mt-0.5 flex items-center gap-1.5">
                     Сдано: {formatDate(sub.submittedAt)}
+                    {sub.isLate && (
+                      <span className="inline-flex items-center gap-0.5 text-amber-600">
+                        <AlertTriangle className="h-3 w-3" /> с опозданием
+                      </span>
+                    )}
                   </p>
                 )}
                 {sub.comment && (
@@ -217,6 +326,7 @@ export default function TeacherLabPage() {
           </div>
         </DialogContent>
       </Dialog>
+    </div>
     </div>
   );
 }

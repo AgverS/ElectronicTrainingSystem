@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -128,7 +128,8 @@ model TeamMember {
 model WorkMaterial {
   id        Int        @id @default(autoincrement())
   workId    Int
-  work      SubjectWork @relation(fields: [workId], references: [id])
+  work      SubjectWork @relation(fields: [workId], references: [id], onDelete: Cascade)
   url       String
+  name      String?
   createdAt DateTime   @default(now())
 }

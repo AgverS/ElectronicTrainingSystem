@@ -4,11 +4,15 @@ import { useEffect, useState } from 'react';
 import { SubjectCard } from '@/components/journal/SubjectCard';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Calendar, FlaskConical } from 'lucide-react';
+import { Calendar, ClipboardList, BarChart3 } from 'lucide-react';
+import { api } from '@/lib/api';
+import { BarChart } from '@/components/charts/BarChart';
+import { TodaySchedule } from '@/components/schedule/TodaySchedule';
 
 interface SubjectOverview {
   id: number;
   name: string;
+  teacherName?: string;
   averageGrade: number | string;
   recentGrades: (number | null)[];
   absences: number;
@@ -21,73 +25,22 @@ export default function StudentDashboard() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    loadData();
+    api
+      .get<SubjectOverview[]>('/subjects/overview')
+      .then((data) => {
+        setSubjects(data);
+        setError(null);
+      })
+      .catch(() => setError('Не удалось загрузить данные'))
+      .finally(() => setLoading(false));
   }, []);
-
-  async function loadData() {
-    try {
-      setLoading(true);
-      const response = await fetch('/api/journal/me');
-      if (!response.ok) throw new Error('Failed to fetch');
-
-      const journalData = await response.json();
-
-      // Group lessons by subject (for now using lesson id as subject)
-      const subjectMap = new Map<number, SubjectOverview>();
-
-      journalData.cells.forEach((cell: any) => {
-        const lesson = journalData.lessons.find((l: any) => l.id === cell.lessonId);
-        if (!lesson) return;
-
-        // Use lesson.id as subject ID (since we don't have subject mapping)
-        const subjectId = lesson.id;
-
-        if (!subjectMap.has(subjectId)) {
-          subjectMap.set(subjectId, {
-            id: subjectId,
-            name: lesson.topic || `Предмет ${subjectId}`,
-            averageGrade: '—',
-            recentGrades: [],
-            absences: 0,
-            lates: 0,
-          });
-        }
-
-        const subject = subjectMap.get(subjectId)!;
-        if (cell.grade !== null) {
-          subject.recentGrades.push(cell.grade);
-        }
-        if (cell.attendance === 'absent') {
-          subject.absences++;
-        } else if (cell.attendance === 'late') {
-          subject.lates++;
-        }
-      });
-
-      // Calculate averages
-      subjectMap.forEach((subject) => {
-        if (subject.recentGrades.length > 0) {
-          const avg = subject.recentGrades.reduce((a, b) => a + b, 0) / subject.recentGrades.length;
-          subject.averageGrade = avg.toFixed(1);
-        }
-      });
-
-      setSubjects(Array.from(subjectMap.values()));
-      setError(null);
-    } catch (err) {
-      console.error('Failed to load subjects:', err);
-      setError('Не удалось загрузить данные');
-    } finally {
-      setLoading(false);
-    }
-  }
 
   if (loading) {
     return (
-      <div className="space-y-4">
-        <h1 className="text-2xl font-bold text-zinc-900">Мой рейтинг</h1>
-        <div className="grid gap-4">
-          {[...Array(3)].map((_, i) => (
+      <div className="h-full overflow-y-auto p-6 space-y-4">
+        <h1 className="text-2xl font-bold text-zinc-900">Моя успеваемость</h1>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {[...Array(4)].map((_, i) => (
             <div key={i} className="h-40 rounded-xl bg-zinc-100 animate-pulse" />
           ))}
         </div>
@@ -96,14 +49,12 @@ export default function StudentDashboard() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
+    <div className="h-full overflow-y-auto p-6 space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-zinc-900 mb-2">Мой рейтинг</h1>
-        <p className="text-zinc-600">Успеваемость по всем предметам</p>
+        <h1 className="text-3xl font-bold text-zinc-900 mb-1">Моя успеваемость</h1>
+        <p className="text-zinc-500 text-sm">Оценки и посещаемость по предметам</p>
       </div>
 
-      {/* Quick Links */}
       <div className="flex gap-3 flex-wrap">
         <Link href="/student/schedule">
           <Button variant="outline" size="sm" className="gap-2">
@@ -113,18 +64,34 @@ export default function StudentDashboard() {
         </Link>
         <Link href="/student/journal">
           <Button variant="outline" size="sm" className="gap-2">
-            <FlaskConical className="h-4 w-4" />
+            <ClipboardList className="h-4 w-4" />
             Полный журнал
           </Button>
         </Link>
       </div>
 
-      {/* Error State */}
       {error && (
         <div className="rounded-lg bg-red-50 border border-red-200 p-4 text-red-700 text-sm">{error}</div>
       )}
 
-      {/* Subject Cards Grid */}
+      <TodaySchedule scheduleHref="/student/schedule" />
+
+      {(() => {
+        const chartBars = subjects
+          .filter((s) => typeof s.averageGrade === 'number' || !isNaN(Number(s.averageGrade)))
+          .map((s) => ({ label: s.name, value: Number(s.averageGrade) }))
+          .filter((b) => b.value > 0);
+        return chartBars.length > 0 ? (
+          <div className="rounded-xl border bg-white p-5 shadow-sm">
+            <h2 className="mb-4 flex items-center gap-2 font-semibold text-zinc-800">
+              <BarChart3 className="h-4 w-4 text-blue-600" />
+              Средний балл по предметам
+            </h2>
+            <BarChart bars={chartBars} max={5} />
+          </div>
+        ) : null;
+      })()}
+
       {subjects.length > 0 ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {subjects.map((subject) => (
@@ -132,7 +99,7 @@ export default function StudentDashboard() {
               key={subject.id}
               id={subject.id}
               name={subject.name}
-              averageGrade={subject.avgGrade}
+              averageGrade={subject.averageGrade}
               recentGrades={subject.recentGrades}
               absences={subject.absences}
               lates={subject.lates}
@@ -141,7 +108,7 @@ export default function StudentDashboard() {
         </div>
       ) : (
         <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-8 text-center">
-          <p className="text-zinc-600">Нет данных для отображения</p>
+          <p className="text-zinc-500">Данные появятся после первых занятий</p>
         </div>
       )}
     </div>

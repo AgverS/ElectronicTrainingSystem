@@ -15,4 +15,21 @@ export class UsersService {
       groupId: user.groupId,
     };
   }
+
+  /** Other students in the requesting student's group (for picking teammates). */
+  async getClassmates(userId: number) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user?.groupId) return [];
+    const classmates = await this.prisma.user.findMany({
+      where: {
+        groupId: user.groupId,
+        role: 'student',
+        isExpelled: false,
+        id: { not: userId },
+      },
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true },
+    });
+    return classmates;
+  }
 }

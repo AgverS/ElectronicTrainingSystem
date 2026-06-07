@@ -11,4 +11,10 @@ export class UsersController {
   async getProfile(@Request() req: any) {
     return this.users.getProfile(req.user.sub);
   }
+
+  @Get('classmates')
+  @UseGuards(JwtAuthGuard)
+  async getClassmates(@Request() req: any) {
+    return this.users.getClassmates(req.user.sub);
+  }
 }

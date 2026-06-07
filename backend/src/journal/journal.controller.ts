@@ -20,17 +20,41 @@ export class JournalController {
 
   @Get('teacher')
   @UseGuards(JwtAuthGuard)
-  async getTeacherJournal(@Query('subjectId') subjectId: string) {
-    return {
-      lessons: [],
-      students: [],
-      cells: [],
-    };
+  async getTeacherJournal(@Query('subjectId') subjectId: string, @Query('groupId') groupId: string) {
+    return this.journal.getTeacherJournal(Number(subjectId), Number(groupId));
   }
 
   @Post('cell')
   @UseGuards(JwtAuthGuard)
-  async updateCell(@Body() body: { studentId: number; lessonId: number; grade?: number; attendance?: string }) {
+  async updateCell(
+    @Body() body: { studentId: number; lessonId: number; grade?: number | null; attendance?: string },
+  ) {
     return this.journal.updateCell(body.studentId, body.lessonId, body.grade, body.attendance);
+  }
+
+  @Post('lesson')
+  @UseGuards(JwtAuthGuard)
+  async addLesson(
+    @Body()
+    body: {
+      subjectId: number;
+      groupId: number;
+      date: string;
+      type: string;
+      slot?: string;
+      startTime?: string;
+      endTime?: string;
+      room?: string;
+    },
+  ) {
+    return this.journal.addLesson(body);
+  }
+
+  @Post('arrival')
+  @UseGuards(JwtAuthGuard)
+  async markArrival(
+    @Body() body: { studentId: number; lessonId: number; arrivalTime: string },
+  ) {
+    return this.journal.markArrival(body.studentId, body.lessonId, body.arrivalTime);
   }
 }

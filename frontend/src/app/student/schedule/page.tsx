@@ -51,6 +51,7 @@ export default function StudentSchedulePage() {
   });
 
   return (
+    <div className="h-full overflow-y-auto p-6">
     <div className="max-w-3xl space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-zinc-900">Расписание</h1>
@@ -95,6 +96,7 @@ export default function StudentSchedulePage() {
           ))}
         </div>
       )}
+    </div>
     </div>
   );
 }

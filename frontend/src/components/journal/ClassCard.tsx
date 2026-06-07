@@ -20,7 +20,7 @@ export function ClassCard({
   lastUpdated,
 }: ClassCardProps) {
   return (
-    <Link href={`/teacher/journal?subject=${id.split('-')[0]}&group=${id.split('-')[1]}`}>
+    <Link href="/teacher/journal">
       <div className="group cursor-pointer rounded-xl border-2 border-zinc-200 bg-white p-5 transition-all duration-300 hover:border-blue-300 hover:bg-blue-50 hover:shadow-lg">
         {/* Header */}
         <div className="flex items-start justify-between mb-4">
@@ -34,7 +34,7 @@ export function ClassCard({
         {/* Stats */}
         <div className="flex items-center gap-2 text-sm text-zinc-600">
           <Users className="h-4 w-4" />
-          <span>{studentCount} студентов</span>
+          <span>{studentCount > 0 ? `${studentCount} студентов` : 'Открыть журнал'}</span>
         </div>
 
         {/* Last Updated */}

@@ -4,7 +4,9 @@ import { useEffect, useState } from 'react';
 import { ClassCard } from '@/components/journal/ClassCard';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Calendar, Plus } from 'lucide-react';
+import { Calendar } from 'lucide-react';
+import { api } from '@/lib/api';
+import { TodaySchedule } from '@/components/schedule/TodaySchedule';
 
 interface TeacherClass {
   id: string;
@@ -21,49 +23,33 @@ export default function TeacherDashboard() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    async function loadData() {
+      try {
+        setLoading(true);
+        const subjects = await api.get<Array<{ subjectId: number; groupId: number; subjectName: string; groupName: string }>>('/journal/teacher/subjects');
+
+        setClasses(subjects.map((s) => ({
+          id: `${s.subjectId}-${s.groupId}`,
+          subjectId: s.subjectId,
+          groupId: s.groupId,
+          subjectName: s.subjectName,
+          groupName: s.groupName,
+          studentCount: 0,
+        })));
+        setError(null);
+      } catch (err) {
+        console.error('Failed to load classes:', err);
+        setError('Не удалось загрузить данные. Проверьте подключение.');
+      } finally {
+        setLoading(false);
+      }
+    }
     loadData();
   }, []);
 
-  async function loadData() {
-    try {
-      setLoading(true);
-      const response = await fetch('/api/journal/teacher/subjects');
-      if (!response.ok) throw new Error('Failed to fetch');
-      const subjects = await response.json();
-
-      // Map subjects to classes
-      const classList = subjects.map((s: any) => ({
-        id: `${s.subjectId}-${s.groupId}`,
-        subjectId: s.subjectId,
-        groupId: s.groupId,
-        subjectName: s.subjectName,
-        groupName: s.groupName,
-        studentCount: 25, // Default for now
-      }));
-
-      setClasses(classList);
-      setError(null);
-    } catch (err) {
-      console.error('Failed to load classes:', err);
-      // Show fallback if backend isn't ready yet
-      setClasses([
-        {
-          id: '1-1',
-          subjectId: 1,
-          groupId: 1,
-          subjectName: 'Математика',
-          groupName: 'ПИ-22',
-          studentCount: 25,
-        },
-      ]);
-    } finally {
-      setLoading(false);
-    }
-  }
-
   if (loading) {
     return (
-      <div className="space-y-4">
+      <div className="h-full overflow-y-auto p-6 space-y-4">
         <h1 className="text-2xl font-bold text-zinc-900">Мои группы</h1>
         <div className="grid gap-4 md:grid-cols-2">
           {[...Array(3)].map((_, i) => (
@@ -75,7 +61,7 @@ export default function TeacherDashboard() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="h-full overflow-y-auto p-6 space-y-6">
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-zinc-900 mb-2">Мои группы и предметы</h1>
@@ -96,6 +82,8 @@ export default function TeacherDashboard() {
       {error && (
         <div className="rounded-lg bg-red-50 border border-red-200 p-4 text-red-700 text-sm">{error}</div>
       )}
+
+      <TodaySchedule scheduleHref="/teacher/schedule" />
 
       {/* Classes Grid */}
       {classes.length > 0 ? (

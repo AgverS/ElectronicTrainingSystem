@@ -48,6 +48,12 @@ declare module 'next/image' {
   export default Image;
 }
 
+// The generated .next/types route validators import from these internal entry
+// points; without @types/next they need ambient declarations to type-check.
+declare module 'next/types.js';
+declare module 'next/types';
+declare module 'next/dist/lib/metadata/types/metadata-interface.js';
+
 declare module 'next/font/google' {
   interface FontResult {
     className: string;

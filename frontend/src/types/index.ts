@@ -50,6 +50,11 @@ export interface JournalLesson {
   date: string;
   topic?: string;
   type: 'lecture' | 'lab' | 'practice' | 'test';
+  room?: string;
+  startTime?: string;
+  endTime?: string;
+  subjectId?: number;
+  subjectName?: string;
 }
 
 export interface JournalStudent {
@@ -76,7 +81,13 @@ export interface SubjectWork {
   description?: string;
   isTeamWork: boolean;
   maxTeamSize?: number;
-  materials?: string[];
+  materials?: WorkMaterial[];
+}
+
+export interface WorkMaterial {
+  id: number;
+  url: string;
+  name?: string | null;
 }
 
 export interface Submission {
@@ -89,7 +100,13 @@ export interface Submission {
   submittedAt?: string;
   grade: GradeValue;
   comment?: string;
+  isLate?: boolean;
   teammates?: { id: number; name: string }[];
+}
+
+export interface Classmate {
+  id: number;
+  name: string;
 }
 
 export interface AuthResponse {
